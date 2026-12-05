@@ -1,6 +1,6 @@
 # agent-budget
 
-[![CI](https://github.com/LeelaKrishna-R/agent-budget/actions/workflows/ci.yml/badge.svg)](https://github.com/LeelaKrishna-R/agent-budget/actions/workflows/ci.yml)
+[![CI](https://github.com/omnifern/agent-budget/actions/workflows/ci.yml/badge.svg)](https://github.com/omnifern/agent-budget/actions/workflows/ci.yml)
 
 **Token budget and cost tracking middleware for LLM-powered AI agents.**
 
