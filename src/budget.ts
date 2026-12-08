@@ -41,6 +41,10 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
   private _modelMicro:  Map<string, bigint> = new Map();
   private _modelStats:  Map<string, { calls: number; inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }> = new Map();
 
+  // Per-label totals, the same way: one pipeline step's cost without re-reading the log. Unlabelled calls are ''.
+  private _labelMicro:  Map<string, bigint> = new Map();
+  private _labelStats:  Map<string, { calls: number; inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }> = new Map();
+
   private _warnFired:   boolean = false;
   private _exceededFired:boolean = false;
 
@@ -105,18 +109,21 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
     this._totalCacheReadTokens  += usage.cacheReadTokens  ?? 0;
     this._totalCacheWriteTokens += usage.cacheWriteTokens ?? 0;
 
-    // Increment per-model counters
-    const prev = this._modelMicro.get(resolvedModel) ?? 0n;
-    this._modelMicro.set(resolvedModel, prev + costMicro);
-
-    const prevStats = this._modelStats.get(resolvedModel) ?? { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
-    this._modelStats.set(resolvedModel, {
-      calls:            prevStats.calls + 1,
-      inputTokens:      prevStats.inputTokens  + usage.inputTokens,
-      outputTokens:     prevStats.outputTokens + usage.outputTokens,
-      cacheReadTokens:  prevStats.cacheReadTokens  + (usage.cacheReadTokens  ?? 0),
-      cacheWriteTokens: prevStats.cacheWriteTokens + (usage.cacheWriteTokens ?? 0),
-    });
+    // Increment per-model and per-label counters
+    for (const [micro, stats, key] of [
+      [this._modelMicro, this._modelStats, resolvedModel],
+      [this._labelMicro, this._labelStats, label ?? ''],
+    ] as const) {
+      micro.set(key, (micro.get(key) ?? 0n) + costMicro);
+      const prevStats = stats.get(key) ?? { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+      stats.set(key, {
+        calls:            prevStats.calls + 1,
+        inputTokens:      prevStats.inputTokens  + usage.inputTokens,
+        outputTokens:     prevStats.outputTokens + usage.outputTokens,
+        cacheReadTokens:  prevStats.cacheReadTokens  + (usage.cacheReadTokens  ?? 0),
+        cacheWriteTokens: prevStats.cacheWriteTokens + (usage.cacheWriteTokens ?? 0),
+      });
+    }
 
     const entry: CallEntry = Object.freeze({
       id:               ++this._callCounter,
@@ -240,6 +247,8 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
     this._totalCacheWriteTokens = 0;
     this._modelMicro            = new Map();
     this._modelStats            = new Map();
+    this._labelMicro            = new Map();
+    this._labelStats            = new Map();
     this._warnFired             = false;
     this._exceededFired         = false;
     this.emit('reset');
@@ -264,11 +273,27 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
    * O(number of distinct models) — not O(number of calls).
    */
   breakdown(): ModelBreakdown {
+    return this._breakdownOf(this._modelMicro, this._modelStats);
+  }
+
+  /**
+   * Returns the cost per call label (the `label` given to `track()` or `wrap()`), in the
+   * same shape as `breakdown()`. Calls made without a label are grouped under `''`.
+   * O(number of distinct labels) — not O(number of calls).
+   */
+  breakdownByLabel(): ModelBreakdown {
+    return this._breakdownOf(this._labelMicro, this._labelStats);
+  }
+
+  private _breakdownOf(
+    micros: Map<string, bigint>,
+    statsOf: Map<string, { calls: number; inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }>,
+  ): ModelBreakdown {
     const totalMicro = this._usedMicro === 0n ? 1n : this._usedMicro; // avoid div/0
     const result: ModelBreakdown = {};
 
-    for (const [model, micro] of this._modelMicro) {
-      const stats   = this._modelStats.get(model)!;
+    for (const [model, micro] of micros) {
+      const stats   = statsOf.get(model)!;
       const costUSD = microToUsd(micro);
       const share   = this._usedMicro === 0n
         ? 0

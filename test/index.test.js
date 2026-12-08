@@ -527,6 +527,25 @@ test('Claude Haiku 4.5 is priced as Haiku 4.5, not Haiku 3.5', () => {
   assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000_000 }), 1.25);
 });
 
+test('breakdownByLabel sums each label, unlabelled calls under an empty string', () => {
+  const b = new AgentBudget({ model: 'gpt-4o', limitUSD: 100 });
+  b.track({ inputTokens: 1_000_000, outputTokens: 0 }, undefined, 'plan');      // $2.50
+  b.track({ inputTokens: 1_000_000, outputTokens: 0 }, undefined, 'plan');      // $2.50
+  b.track({ inputTokens: 0, outputTokens: 1_000_000 }, undefined, 'execute');   // $10.00
+  b.track({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 2_000_000 });     // $2.50, no label
+  const by = b.breakdownByLabel();
+  assert.deepEqual(Object.keys(by).sort(), ['', 'execute', 'plan']);
+  assert.equal(by.plan.calls, 2);
+  assert.equal(by.plan.inputTokens, 2_000_000);
+  assertClose(by.plan.costUSD, 5.0);
+  assertClose(by.execute.costUSD, 10.0);
+  assert.equal(by[''].cacheReadTokens, 2_000_000);
+  assertClose(by.plan.sharePercent + by.execute.sharePercent + by[''].sharePercent, 100, 0.02);
+  assert.deepEqual(Object.keys(b.breakdown()), ['gpt-4o']);                      // per model unchanged
+  b.reset();
+  assert.deepEqual(b.breakdownByLabel(), {});
+});
+
 // ─── Summary ──────────────────────────────────────────────────────────────────
 // Give async tests time to settle
 await new Promise(r => setTimeout(r, 100));

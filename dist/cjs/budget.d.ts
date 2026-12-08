@@ -16,6 +16,8 @@ export declare class AgentBudget extends TypedEmitter<BudgetEventMap> {
     private _totalCacheWriteTokens;
     private _modelMicro;
     private _modelStats;
+    private _labelMicro;
+    private _labelStats;
     private _warnFired;
     private _exceededFired;
     constructor(options?: AgentBudgetOptions);
@@ -79,6 +81,13 @@ export declare class AgentBudget extends TypedEmitter<BudgetEventMap> {
      * O(number of distinct models) — not O(number of calls).
      */
     breakdown(): ModelBreakdown;
+    /**
+     * Returns the cost per call label (the `label` given to `track()` or `wrap()`), in the
+     * same shape as `breakdown()`. Calls made without a label are grouped under `''`.
+     * O(number of distinct labels) — not O(number of calls).
+     */
+    breakdownByLabel(): ModelBreakdown;
+    private _breakdownOf;
     /**
      * Returns a defensive deep-copy of the call log.
      * Callers cannot mutate internal state through this array.

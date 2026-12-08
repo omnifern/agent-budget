@@ -141,6 +141,10 @@ budget.breakdown();
 //   },
 // }
 
+budget.breakdownByLabel();
+// the same shape, per call label: { plan: { calls: 1, ..., costUSD: 0.00132 }, execute: { ... } }
+// calls tracked without a label are grouped under ''
+
 budget.log();   // readonly CallEntry[] — deep-copied, frozen entries
 budget.reset(); // clears all state, emits 'reset', warn/exceeded can fire again
 ```
@@ -294,6 +298,7 @@ async function runPipeline(input: string) {
 
   console.log('Final cost:', budget.snapshot().usedUSD.toFixed(6));
   console.log('Breakdown:', budget.breakdown());
+  console.log('Per step:', budget.breakdownByLabel());   // { plan: {...}, execute: {...} }
   return result;
 }
 ```
