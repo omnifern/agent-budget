@@ -293,6 +293,7 @@ test('built-in OpenAI models bill cached prompt tokens at their cached-input rat
   assertClose(b.usedUSD, 2.00);
   assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }, 'gpt-4o-mini'), 0.075);
   assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }, 'o4-mini'), 0.275);
+  assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }, 'o3'), 0.50);
 });
 
 test('OpenAI Responses API cached input tokens are billed once, at the cache rate', async () => {

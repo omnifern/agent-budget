@@ -16,6 +16,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 - `claude-haiku-4-5-20251001` was priced at Claude Haiku 3.5's rates ($0.80 / $4.00 per 1M tokens). It is now Haiku 4.5's: $1.00 input, $5.00 output, $0.10 cache reads, $1.25 cache writes
 - OpenAI responses no longer bill cached prompt tokens twice. `prompt_tokens` already includes `prompt_tokens_details.cached_tokens`, so `wrap()` now tracks only the uncached part as input and the cached part as cache reads
+- `o3` was priced at its launch rates ($10 input, $40 output per 1M tokens). OpenAI cut them in June 2025; it is now $2.00 input, $8.00 output and $0.50 for cached input
 - Built-in OpenAI models had no cached-input rate, so their cache reads fell back to the full input price. `gpt-4o`, `gpt-4o-mini`, `o1`, `o1-mini`, `o3-mini` and `o4-mini` now carry OpenAI's cached-input rates, e.g. $1.25 per 1M for `gpt-4o` instead of $2.50
 
 ## [1.0.0] — 2026-04-18

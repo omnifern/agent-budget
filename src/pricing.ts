@@ -21,7 +21,7 @@ export const BUILTIN_PRICING: Readonly<PricingMap> = Object.freeze({
   'gpt-4-turbo':                  { input: 10.00,  output: 30.00  },
   'o1':                           { input: 15.00,  output: 60.00,  cacheRead: 7.50  },
   'o1-mini':                      { input: 1.10,   output: 4.40,   cacheRead: 0.55  },
-  'o3':                           { input: 10.00,  output: 40.00  },
+  'o3':                           { input: 2.00,   output: 8.00,   cacheRead: 0.50  },
   'o3-mini':                      { input: 1.10,   output: 4.40,   cacheRead: 0.55  },
   'o4-mini':                      { input: 1.10,   output: 4.40,   cacheRead: 0.275 },
   // ── Google ────────────────────────────────────────────────────────────────
