@@ -259,7 +259,7 @@ Pricing is per 1M tokens (USD), verified April 2026.
 | Mistral | `codestral-latest` | $0.20 | $0.60 |
 | Meta (hosted) | `llama-3.3-70b` | $0.59 | $0.79 |
 
-Anthropic models include cache read/write pricing; 1-hour cache writes (`usage.cache_creation.ephemeral_1h_input_tokens`) are billed at 2x input, or a model's own `cacheWrite1h`, and the rest at the 5-minute `cacheWrite` rate. OpenAI models extract cached prompt tokens from `usage.prompt_tokens_details.cached_tokens` (Chat Completions) or `usage.input_tokens_details.cached_tokens` (Responses API) and subtract them from the input count, so they are billed once at the cache rate.
+Anthropic models include cache read/write pricing; 1-hour cache writes (`usage.cache_creation.ephemeral_1h_input_tokens`) are billed at 2x input, or a model's own `cacheWrite1h`, and the rest at the 5-minute `cacheWrite` rate. OpenAI models carry their cached-input rate (`gpt-4o` $1.25, `gpt-4o-mini` $0.075, `o1` $7.50, `o1-mini` / `o3-mini` $0.55, `o4-mini` $0.275) and extract cached prompt tokens from `usage.prompt_tokens_details.cached_tokens` (Chat Completions) or `usage.input_tokens_details.cached_tokens` (Responses API) and subtract them from the input count, so they are billed once at the cache rate.
 
 Use `AgentBudget.listModels()` for the full list.
 

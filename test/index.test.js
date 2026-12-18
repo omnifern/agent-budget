@@ -284,6 +284,17 @@ test('OpenAI cached prompt tokens are billed once, not twice', async () => {
   assertClose(b.usedUSD, 1.40);
 });
 
+test('built-in OpenAI models bill cached prompt tokens at their cached-input rate', async () => {
+  const b = new AgentBudget({ limitUSD: 10 });
+  await b.wrap(async () => ({
+    usage: { prompt_tokens: 1_000_000, completion_tokens: 0, prompt_tokens_details: { cached_tokens: 400_000 } },
+  }), 'gpt-4o');
+  // 600k uncached at $2.50/1M + 400k cached at $1.25/1M = $1.50 + $0.50 (not $2.50 at the full rate)
+  assertClose(b.usedUSD, 2.00);
+  assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }, 'gpt-4o-mini'), 0.075);
+  assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }, 'o4-mini'), 0.275);
+});
+
 test('OpenAI Responses API cached input tokens are billed once, at the cache rate', async () => {
   const b = new AgentBudget({ limitUSD: 10, pricing: { 'oai-test': { input: 2, output: 8, cacheRead: 0.5 } } });
   await b.wrap(async () => ({
