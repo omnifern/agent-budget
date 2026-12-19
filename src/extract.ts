@@ -61,13 +61,15 @@ export function extractUsage(response: unknown): UsageInput {
 
   // ── Gemini ────────────────────────────────────────────────────────────────
   // promptTokenCount includes cachedContentTokenCount, so the cached part is split out to be
-  // billed once at the cache rate; thinking (thoughtsTokenCount) is billed as output.
+  // billed once at the cache rate; thinking (thoughtsTokenCount) is billed as output. What a tool
+  // returned (search grounding, URL context) is counted apart in toolUsePromptTokenCount and billed
+  // as input.
   const g = r.usageMetadata ?? r.usage_metadata;
   if (g && typeof (g.promptTokenCount ?? g.prompt_token_count) === 'number') {
     const prompt: number = g.promptTokenCount ?? g.prompt_token_count;
     const cached = Math.min(g.cachedContentTokenCount ?? g.cached_content_token_count ?? 0, prompt);
     return {
-      inputTokens:     prompt - cached,
+      inputTokens:     prompt - cached + (g.toolUsePromptTokenCount ?? g.tool_use_prompt_token_count ?? 0),
       outputTokens:    (g.candidatesTokenCount ?? g.candidates_token_count ?? 0) +
                        (g.thoughtsTokenCount ?? g.thoughts_token_count ?? 0),
       cacheReadTokens: cached,

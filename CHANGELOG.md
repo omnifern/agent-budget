@@ -14,6 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `breakdownByLabel()` — the cost per call label (`plan`, `execute`, …), in `breakdown()`'s shape; unlabelled calls are grouped under `''`
 
 ### Fixed
+- Gemini calls that use tools (search grounding, URL context) were under-billed. What the tool returned is counted in `usageMetadata.toolUsePromptTokenCount`, apart from `promptTokenCount`; it is now tracked as input
 - `claude-haiku-4-5-20251001` was priced at Claude Haiku 3.5's rates ($0.80 / $4.00 per 1M tokens). It is now Haiku 4.5's: $1.00 input, $5.00 output, $0.10 cache reads, $1.25 cache writes
 - OpenAI responses no longer bill cached prompt tokens twice. `prompt_tokens` already includes `prompt_tokens_details.cached_tokens`, so `wrap()` now tracks only the uncached part as input and the cached part as cache reads
 - `o3` was priced at its launch rates ($10 input, $40 output per 1M tokens). OpenAI cut them in June 2025; it is now $2.00 input, $8.00 output and $0.50 for cached input

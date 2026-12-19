@@ -337,6 +337,21 @@ test('Gemini usageMetadata is read: cached split out, thinking billed as output'
   assertClose(b.usedUSD, 2.60);
 });
 
+test('Gemini tool-use prompt tokens (search grounding, URL context) are billed as input', async () => {
+  const b = new AgentBudget({ limitUSD: 10, pricing: { 'gem-test': { input: 2, output: 8 } } });
+  await b.wrap(async () => ({
+    usageMetadata: {
+      promptTokenCount: 100_000, toolUsePromptTokenCount: 400_000,
+      candidatesTokenCount: 50_000, totalTokenCount: 550_000,
+    },
+  }), 'gem-test');
+  assert.equal(b.log()[0].inputTokens, 500_000);
+  // 500k at $2 + 50k at $8 = $1.00 + $0.40
+  assertClose(b.usedUSD, 1.40);
+  await b.wrap(async () => ({ usage_metadata: { prompt_token_count: 10, tool_use_prompt_token_count: 5, candidates_token_count: 1 } }), 'gem-test');
+  assert.equal(b.log()[1].inputTokens, 15);
+});
+
 test('Gemini usage_metadata in snake_case is read the same way', async () => {
   const b = new AgentBudget({ limitUSD: 10, pricing: { 'gem-test': { input: 2, output: 8 } } });
   await b.wrap(async () => ({ usage_metadata: { prompt_token_count: 1000, candidates_token_count: 200 } }), 'gem-test');
