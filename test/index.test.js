@@ -554,6 +554,22 @@ test('Claude Haiku 4.5 is priced as Haiku 4.5, not Haiku 3.5', () => {
   assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000_000 }), 1.25);
 });
 
+test('the Claude 5.x models are built in, with their lower cache-hit rates', () => {
+  const cases = [
+    // model, input + output per 1M each, cache read, 5-minute write, 1-hour write (2x input)
+    ['claude-fable-5-2', 48.0, 0.20, 10.0, 16.0],
+    ['claude-opus-5-5', 24.0, 0.20, 5.0, 8.0],
+    ['claude-sonnet-5-5', 12.0, 0.10, 2.5, 4.0],
+  ];
+  for (const [model, io, read, write5m, write1h] of cases) {
+    const b = new AgentBudget({ model, limitUSD: 100 });
+    assertClose(b.estimate({ inputTokens: 1_000_000, outputTokens: 1_000_000 }), io);
+    assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }), read);
+    assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000_000 }), write5m);
+    assertClose(b.estimate({ inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000_000, cacheWrite1hTokens: 1_000_000 }), write1h);
+  }
+});
+
 test('breakdownByLabel sums each label, unlabelled calls under an empty string', () => {
   const b = new AgentBudget({ model: 'gpt-4o', limitUSD: 100 });
   b.track({ inputTokens: 1_000_000, outputTokens: 0 }, undefined, 'plan');      // $2.50

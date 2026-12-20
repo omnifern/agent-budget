@@ -12,6 +12,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `estimate(usage, model?)` — the USD cost of a planned call, without tracking it
 - `canAfford(usage, model?)` — whether a planned call fits in what's left, so the call that would cross the limit is caught before it's made
 - `breakdownByLabel()` — the cost per call label (`plan`, `execute`, …), in `breakdown()`'s shape; unlabelled calls are grouped under `''`
+- Built-in pricing for `claude-fable-5-2` ($8 / $40 per 1M tokens), `claude-opus-5-5` ($4 / $20) and `claude-sonnet-5-5` ($2 / $10). Their cache hits are billed below the usual 0.1x input: $0.20, $0.20 and $0.10 per 1M
 
 ### Fixed
 - Gemini calls that use tools (search grounding, URL context) were under-billed. What the tool returned is counted in `usageMetadata.toolUsePromptTokenCount`, apart from `promptTokenCount`; it is now tracked as input

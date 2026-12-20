@@ -7,6 +7,10 @@ import { UnknownModelError } from './types.js';
  */
 export const BUILTIN_PRICING = Object.freeze({
     // ── Anthropic ──────────────────────────────────────────────────────────────
+    // The 5.x models bill a cache hit lower than 0.1x input (Fable 5.2 at 0.025x, Opus and Sonnet 5.5 at 0.05x)
+    'claude-fable-5-2': { input: 8.00, output: 40.00, cacheRead: 0.20, cacheWrite: 10.00 },
+    'claude-opus-5-5': { input: 4.00, output: 20.00, cacheRead: 0.20, cacheWrite: 5.00 },
+    'claude-sonnet-5-5': { input: 2.00, output: 10.00, cacheRead: 0.10, cacheWrite: 2.50 },
     'claude-opus-4-20250514': { input: 15.00, output: 75.00, cacheRead: 1.50, cacheWrite: 18.75 },
     'claude-sonnet-4-20250514': { input: 3.00, output: 15.00, cacheRead: 0.30, cacheWrite: 3.75 },
     'claude-haiku-4-5-20251001': { input: 1.00, output: 5.00, cacheRead: 0.10, cacheWrite: 1.25 },
