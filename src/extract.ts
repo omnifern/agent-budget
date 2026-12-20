@@ -7,6 +7,7 @@ import type { UsageInput } from './types.js';
  *   Anthropic: response.usage.input_tokens / output_tokens / cache_read_input_tokens / cache_creation_input_tokens
  *   OpenAI:    response.usage.prompt_tokens / completion_tokens (Chat Completions; Mistral's chat API uses this shape)
  *              response.usage.input_tokens / output_tokens / input_tokens_details (Responses API)
+ *   Bedrock:   response.usage.inputTokens / outputTokens / cacheReadInputTokens / cacheWriteInputTokens (Converse API)
  *   Gemini:    response.usageMetadata.promptTokenCount / candidatesTokenCount (or usage_metadata.*_token_count)
  *   Normalized: already a UsageInput ({ inputTokens, outputTokens })
  *
@@ -59,6 +60,18 @@ export function extractUsage(response: unknown): UsageInput {
     };
   }
 
+  // ── Amazon Bedrock Converse ───────────────────────────────────────────────
+  // camelCase under usage. As with Anthropic, inputTokens excludes cache reads and writes, which
+  // come as cacheReadInputTokens and cacheWriteInputTokens.
+  if (typeof r.usage?.inputTokens === 'number') {
+    return {
+      inputTokens:      r.usage.inputTokens,
+      outputTokens:     r.usage.outputTokens ?? 0,
+      cacheReadTokens:  r.usage.cacheReadInputTokens ?? 0,
+      cacheWriteTokens: r.usage.cacheWriteInputTokens ?? 0,
+    };
+  }
+
   // ── Gemini ────────────────────────────────────────────────────────────────
   // promptTokenCount includes cachedContentTokenCount, so the cached part is split out to be
   // billed once at the cache rate; thinking (thoughtsTokenCount) is billed as output. What a tool
@@ -89,7 +102,7 @@ export function extractUsage(response: unknown): UsageInput {
   }
 
   throw new TypeError(
-    '[agent-budget] Unrecognized response shape. Expected Anthropic, OpenAI or Gemini usage format. ' +
+    '[agent-budget] Unrecognized response shape. Expected Anthropic, OpenAI, Gemini or Bedrock usage format. ' +
     'Pass usage manually: budget.track({ inputTokens, outputTokens }, model)',
   );
 }

@@ -51,7 +51,7 @@ budget.on('tick',     (snap, entry) => console.log(`call #${entry.id} cost $${en
 
 ### Option A — wrap (recommended)
 
-Auto-extracts token usage from Anthropic, OpenAI and Gemini response shapes:
+Auto-extracts token usage from Anthropic, OpenAI, Gemini and Amazon Bedrock (Converse API) response shapes:
 
 ```ts
 const response = await budget.wrap(
@@ -60,6 +60,8 @@ const response = await budget.wrap(
   { label: 'summarize-step' },
 );
 ```
+
+Bedrock model IDs (`anthropic.claude-sonnet-4-20250514-v1:0`) are not in the built-in table: price them with `pricing` or `AgentBudget.registerModel()`.
 
 ### Option B — track manually
 

@@ -359,6 +359,27 @@ test('Gemini usage_metadata in snake_case is read the same way', async () => {
   assert.equal(b.log()[0].outputTokens, 200);
 });
 
+test('Amazon Bedrock Converse usage is read: camelCase, cache reads and writes apart from input', async () => {
+  const b = new AgentBudget({ limitUSD: 10, pricing: { 'br-test': { input: 2, output: 8, cacheRead: 0.5, cacheWrite: 2.5 } } });
+  await b.wrap(async () => ({
+    output: { message: { role: 'assistant', content: [{ text: 'ok' }] } },
+    stopReason: 'end_turn',
+    usage: {
+      inputTokens: 500_000, outputTokens: 100_000, totalTokens: 1_200_000,
+      cacheReadInputTokens: 400_000, cacheWriteInputTokens: 200_000,
+    },
+  }), 'br-test');
+  const entry = b.log()[0];
+  assert.equal(entry.inputTokens, 500_000);
+  assert.equal(entry.outputTokens, 100_000);
+  assert.equal(entry.cacheReadTokens, 400_000);
+  assert.equal(entry.cacheWriteTokens, 200_000);
+  // 500k at $2 + 100k at $8 + 400k at $0.50 + 200k at $2.50 = $1.00 + $0.80 + $0.20 + $0.50
+  assertClose(b.usedUSD, 2.50);
+  await b.wrap(async () => ({ usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 } }), 'br-test');
+  assert.equal(b.log()[1].cacheReadTokens, 0);
+});
+
 test('Anthropic 1-hour cache writes are billed at 2x input, 5-minute ones at the cacheWrite rate', async () => {
   const b = new AgentBudget({ limitUSD: 10, pricing: { 'ant-test': { input: 2, output: 8, cacheWrite: 2.5 } } });
   await b.wrap(async () => ({
