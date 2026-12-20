@@ -108,9 +108,21 @@ export function extractUsage(response: unknown): UsageInput {
 }
 
 /**
- * Validates a UsageInput object. Throws on negative or non-finite values.
+ * Validates a UsageInput object. Throws on a missing token count, or a negative or non-finite one.
  */
 export function validateUsage(usage: UsageInput): void {
+  if (usage === null || typeof usage !== 'object') {
+    throw new TypeError(`[agent-budget] usage must be an object like { inputTokens, outputTokens }, got: ${usage}`);
+  }
+  // A provider's raw usage (`response.usage`) names its counts differently (input_tokens,
+  // prompt_tokens). Unchecked, the missing counts reached the cost math as NaN: a RangeError about BigInt.
+  for (const field of ['inputTokens', 'outputTokens'] as const) {
+    if (usage[field] !== undefined) continue;
+    const raw = ['input_tokens', 'prompt_tokens'].some((k) => k in usage)
+      ? ' This looks like a provider\'s raw usage: pass the whole response to wrap(), or map its fields to { inputTokens, outputTokens }.'
+      : '';
+    throw new TypeError(`[agent-budget] usage.${field} is required.${raw}`);
+  }
   const fields: (keyof UsageInput)[] = [
     'inputTokens',
     'outputTokens',

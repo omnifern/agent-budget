@@ -14,7 +14,7 @@ import type { UsageInput } from './types.js';
  */
 export declare function extractUsage(response: unknown): UsageInput;
 /**
- * Validates a UsageInput object. Throws on negative or non-finite values.
+ * Validates a UsageInput object. Throws on a missing token count, or a negative or non-finite one.
  */
 export declare function validateUsage(usage: UsageInput): void;
 //# sourceMappingURL=extract.d.ts.map

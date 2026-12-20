@@ -100,6 +100,26 @@ test('rejects fractional tokens', () => {
   assert.throws(() => b.track({ inputTokens: 1.5, outputTokens: 100 }), TypeError);
 });
 
+test('rejects usage without its token counts, naming the field, and tracks nothing', () => {
+  const b = new AgentBudget({ model: 'gpt-4o', limitUSD: 10 });
+  assert.throws(() => b.track({ outputTokens: 100 }), { name: 'TypeError', message: /usage\.inputTokens is required\.$/ });
+  assert.throws(() => b.track({ inputTokens: 100 }), { name: 'TypeError', message: /usage\.outputTokens is required\.$/ });
+  assert.throws(() => b.track(null), { name: 'TypeError', message: /usage must be an object/ });
+  assert.throws(() => b.estimate({ inputTokens: 100 }), { name: 'TypeError', message: /usage\.outputTokens is required/ });
+  assert.equal(b.callCount, 0);
+});
+
+test('a provider\'s raw usage passed to track() says to use wrap(), not a BigInt RangeError', () => {
+  const b = new AgentBudget({ model: 'gpt-4o', limitUSD: 10 });
+  for (const raw of [
+    { input_tokens: 100, output_tokens: 50 },             // Anthropic, OpenAI Responses
+    { prompt_tokens: 100, completion_tokens: 50 },        // OpenAI Chat Completions
+  ]) {
+    assert.throws(() => b.track(raw), { name: 'TypeError', message: /usage\.inputTokens is required\. This looks like a provider's raw usage: pass the whole response to wrap\(\)/ });
+  }
+  assert.equal(b.snapshot().totalInputTokens, 0);
+});
+
 test('returns frozen snapshot', () => {
   const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
   const snap = b.track({ inputTokens: 100, outputTokens: 100 });

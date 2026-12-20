@@ -87,8 +87,7 @@ Call this before any expensive step to hard-stop when the budget is already blow
 
 ```ts
 budget.assertNotExceeded(); // throws BudgetExceededError if exceeded
-const response = await llm.call(...);
-budget.track(response.usage, model);
+const response = await budget.wrap(() => llm.call(...), model);
 ```
 
 `assertNotExceeded()` only stops you once the limit is already crossed. To catch the one call
