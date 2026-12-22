@@ -433,6 +433,17 @@ test('guardBefore prevents call when exceeded', async () => {
   assert.equal(fnCalled, false, 'fn should not have been called');
 });
 
+test('wrap refuses an unknown or missing model before making the call', async () => {
+  const b = new AgentBudget({ limitUSD: 10 });
+  let calls = 0;
+  const call = async () => { calls++; return { usage: { prompt_tokens: 100, completion_tokens: 50 } }; };
+  // a typo'd model used to be found only after the call was made (and paid for), and the response was lost
+  await assert.rejects(() => b.wrap(call, 'gpt-4o-typo'), UnknownModelError);
+  await assert.rejects(() => b.wrap(call), BudgetConfigError);
+  assert.equal(calls, 0, 'fn should not have been called');
+  assert.equal(b.callCount, 0);
+});
+
 test('wrap passes label to entry', async () => {
   const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
   const fakeResp = { usage: { prompt_tokens: 100, completion_tokens: 50 } };

@@ -42,6 +42,7 @@ export declare class AgentBudget extends TypedEmitter<BudgetEventMap> {
      * @param fn     - Async function that returns a raw LLM provider response.
      * @param model  - Model key.
      * @param opts   - { label?, guardBefore? } — inline overrides.
+     * @throws {UnknownModelError} or {BudgetConfigError} for an unpriced or missing model, before fn() is called.
      */
     wrap<T>(fn: () => Promise<T>, model?: string, opts?: {
         label?: string;
@@ -109,6 +110,7 @@ export declare class AgentBudget extends TypedEmitter<BudgetEventMap> {
     }): void;
     /** Returns a snapshot of the global pricing registry. */
     static listModels(): PricingMap;
+    private _modelFor;
     private _buildSnapshot;
 }
 //# sourceMappingURL=budget.d.ts.map

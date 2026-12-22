@@ -60,10 +60,7 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
      * @throws       {BudgetExceededError} if throwOnExceeded is true and limit is hit.
      */
     track(usage, model, label) {
-        const resolvedModel = model ?? this.defaultModel;
-        if (!resolvedModel) {
-            throw new types_js_1.BudgetConfigError('model is required. Pass it as the second argument to .track(), or set a default in the constructor.');
-        }
+        const resolvedModel = this._modelFor(model, 'track');
         (0, extract_js_1.validateUsage)(usage);
         const pricing = (0, pricing_js_1.resolvePricing)(resolvedModel, this._pricingMap);
         const costMicro = (0, math_js_1.calcCostMicro)(usage, pricing);
@@ -135,14 +132,18 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
      * @param fn     - Async function that returns a raw LLM provider response.
      * @param model  - Model key.
      * @param opts   - { label?, guardBefore? } — inline overrides.
+     * @throws {UnknownModelError} or {BudgetConfigError} for an unpriced or missing model, before fn() is called.
      */
     async wrap(fn, model, opts = {}) {
+        // Found after the call, a typo'd model threw with the call already paid for and its response lost.
+        const resolvedModel = this._modelFor(model, 'wrap');
+        (0, pricing_js_1.resolvePricing)(resolvedModel, this._pricingMap);
         const shouldGuard = opts.guardBefore ?? this.guardBefore;
         if (shouldGuard)
             this.assertNotExceeded();
         const response = await fn();
         const usage = (0, extract_js_1.extractUsage)(response);
-        this.track(usage, model ?? this.defaultModel ?? undefined, opts.label);
+        this.track(usage, resolvedModel, opts.label);
         return response;
     }
     // ─── Public: control ────────────────────────────────────────────────────────
@@ -172,10 +173,7 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
         return this._usedMicro + this._costMicro(usage, model, 'canAfford') <= limitMicro;
     }
     _costMicro(usage, model, method) {
-        const resolvedModel = model ?? this.defaultModel;
-        if (!resolvedModel) {
-            throw new types_js_1.BudgetConfigError(`model is required. Pass it as the second argument to .${method}(), or set a default in the constructor.`);
-        }
+        const resolvedModel = this._modelFor(model, method);
         (0, extract_js_1.validateUsage)(usage);
         return (0, math_js_1.calcCostMicro)(usage, (0, pricing_js_1.resolvePricing)(resolvedModel, this._pricingMap));
     }
@@ -286,6 +284,13 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
         return { ...pricing_js_1.globalRegistry };
     }
     // ─── Private ────────────────────────────────────────────────────────────────
+    _modelFor(model, method) {
+        const resolvedModel = model ?? this.defaultModel;
+        if (!resolvedModel) {
+            throw new types_js_1.BudgetConfigError(`model is required. Pass it as the second argument to .${method}(), or set a default in the constructor.`);
+        }
+        return resolvedModel;
+    }
     _buildSnapshot() {
         const usedUSD = (0, math_js_1.microToUsd)(this._usedMicro);
         const remainingUSD = Math.max(0, this.limitUSD - usedUSD);

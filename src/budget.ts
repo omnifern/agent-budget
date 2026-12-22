@@ -90,13 +90,7 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
    * @throws       {BudgetExceededError} if throwOnExceeded is true and limit is hit.
    */
   track(usage: UsageInput, model?: string, label?: string): BudgetSnapshot {
-    const resolvedModel = model ?? this.defaultModel;
-    if (!resolvedModel) {
-      throw new BudgetConfigError(
-        'model is required. Pass it as the second argument to .track(), or set a default in the constructor.',
-      );
-    }
-
+    const resolvedModel = this._modelFor(model, 'track');
     validateUsage(usage);
 
     const pricing = resolvePricing(resolvedModel, this._pricingMap);
@@ -178,18 +172,23 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
    * @param fn     - Async function that returns a raw LLM provider response.
    * @param model  - Model key.
    * @param opts   - { label?, guardBefore? } — inline overrides.
+   * @throws {UnknownModelError} or {BudgetConfigError} for an unpriced or missing model, before fn() is called.
    */
   async wrap<T>(
     fn: () => Promise<T>,
     model?: string,
     opts: { label?: string; guardBefore?: boolean } = {},
   ): Promise<T> {
+    // Found after the call, a typo'd model threw with the call already paid for and its response lost.
+    const resolvedModel = this._modelFor(model, 'wrap');
+    resolvePricing(resolvedModel, this._pricingMap);
+
     const shouldGuard = opts.guardBefore ?? this.guardBefore;
     if (shouldGuard) this.assertNotExceeded();
 
     const response = await fn();
     const usage    = extractUsage(response);
-    this.track(usage, model ?? this.defaultModel ?? undefined, opts.label);
+    this.track(usage, resolvedModel, opts.label);
     return response;
   }
 
@@ -223,12 +222,7 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
   }
 
   private _costMicro(usage: UsageInput, model: string | undefined, method: string): bigint {
-    const resolvedModel = model ?? this.defaultModel;
-    if (!resolvedModel) {
-      throw new BudgetConfigError(
-        `model is required. Pass it as the second argument to .${method}(), or set a default in the constructor.`,
-      );
-    }
+    const resolvedModel = this._modelFor(model, method);
     validateUsage(usage);
     return calcCostMicro(usage, resolvePricing(resolvedModel, this._pricingMap));
   }
@@ -360,6 +354,16 @@ export class AgentBudget extends TypedEmitter<BudgetEventMap> {
   }
 
   // ─── Private ────────────────────────────────────────────────────────────────
+
+  private _modelFor(model: string | undefined, method: string): string {
+    const resolvedModel = model ?? this.defaultModel;
+    if (!resolvedModel) {
+      throw new BudgetConfigError(
+        `model is required. Pass it as the second argument to .${method}(), or set a default in the constructor.`,
+      );
+    }
+    return resolvedModel;
+  }
 
   private _buildSnapshot(): BudgetSnapshot {
     const usedUSD      = microToUsd(this._usedMicro);
