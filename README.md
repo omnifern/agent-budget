@@ -255,7 +255,7 @@ Pricing is per 1M tokens (USD), verified April 2026.
 | OpenAI | `gpt-4o` | $2.50 | $10.00 |
 | OpenAI | `gpt-4o-mini` | $0.15 | $0.60 |
 | OpenAI | `o1` | $15.00 | $60.00 |
-| OpenAI | `o3` | $10.00 | $40.00 |
+| OpenAI | `o3` | $2.00 | $8.00 |
 | OpenAI | `o3-mini` / `o4-mini` | $1.10 | $4.40 |
 | Google | `gemini-2.0-flash` | $0.10 | $0.40 |
 | Google | `gemini-1.5-pro` | $1.25 | $5.00 |
@@ -263,7 +263,7 @@ Pricing is per 1M tokens (USD), verified April 2026.
 | Mistral | `codestral-latest` | $0.20 | $0.60 |
 | Meta (hosted) | `llama-3.3-70b` | $0.59 | $0.79 |
 
-Anthropic models include cache read/write pricing; 1-hour cache writes (`usage.cache_creation.ephemeral_1h_input_tokens`) are billed at 2x input, or a model's own `cacheWrite1h`, and the rest at the 5-minute `cacheWrite` rate. OpenAI models carry their cached-input rate (`gpt-4o` $1.25, `gpt-4o-mini` $0.075, `o1` $7.50, `o1-mini` / `o3-mini` $0.55, `o4-mini` $0.275) and extract cached prompt tokens from `usage.prompt_tokens_details.cached_tokens` (Chat Completions) or `usage.input_tokens_details.cached_tokens` (Responses API) and subtract them from the input count, so they are billed once at the cache rate.
+Anthropic models include cache read/write pricing; 1-hour cache writes (`usage.cache_creation.ephemeral_1h_input_tokens`) are billed at 2x input, or a model's own `cacheWrite1h`, and the rest at the 5-minute `cacheWrite` rate. OpenAI models carry their cached-input rate (`gpt-4o` $1.25, `gpt-4o-mini` $0.075, `o1` $7.50, `o3` $0.50, `o1-mini` / `o3-mini` $0.55, `o4-mini` $0.275) and extract cached prompt tokens from `usage.prompt_tokens_details.cached_tokens` (Chat Completions) or `usage.input_tokens_details.cached_tokens` (Responses API) and subtract them from the input count, so they are billed once at the cache rate.
 
 Use `AgentBudget.listModels()` for the full list.
 

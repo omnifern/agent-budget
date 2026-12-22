@@ -16,6 +16,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Built-in pricing for `claude-fable-5-2` ($8 / $40 per 1M tokens), `claude-opus-5-5` ($4 / $20) and `claude-sonnet-5-5` ($2 / $10). Their cache hits are billed below the usual 0.1x input: $0.20, $0.20 and $0.10 per 1M
 
 ### Fixed
+- The README priced `o3` at $10 / $40 per 1M tokens, its price before OpenAI's June 2025 cut. The built-in table already bills $2 / $8 (cached input $0.50); the README now says the same and lists `o3`'s cache rate
 - `track()`, `estimate()` and `canAfford()` given usage without `inputTokens` or `outputTokens` threw a `RangeError` about BigInt from the cost math. They now throw a `TypeError` naming the missing field, and given a provider's raw `response.usage` (`input_tokens`, `prompt_tokens`) say to pass the response to `wrap()`. The README's guard example passed `response.usage` to `track()` that way; it now uses `wrap()`
 - Gemini calls that use tools (search grounding, URL context) were under-billed. What the tool returned is counted in `usageMetadata.toolUsePromptTokenCount`, apart from `promptTokenCount`; it is now tracked as input
 - `claude-haiku-4-5-20251001` was priced at Claude Haiku 3.5's rates ($0.80 / $4.00 per 1M tokens). It is now Haiku 4.5's: $1.00 input, $5.00 output, $0.10 cache reads, $1.25 cache writes
