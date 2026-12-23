@@ -295,6 +295,14 @@ test('extracts a Mistral chat response (OpenAI-compatible usage) and prices it',
   assert.equal(b.snapshot().usedUSD, 5);   // $2.00 per 1M input + $6.00 per 1M output x 0.5
 });
 
+test('prices Mistral Small 4 as mistral-small-latest and Mistral Large 4 by its API names', () => {
+  const b = new AgentBudget({ limitUSD: 10 });
+  const usage = { inputTokens: 1_000_000, outputTokens: 1_000_000 };
+  assert.equal(b.estimate(usage, 'mistral-small-latest'), 0.75);   // $0.15 + $0.60
+  assert.equal(b.estimate(usage, 'mistral-large-4-0'), 2.8);       // $0.70 + $2.10
+  assert.equal(b.estimate(usage, 'mistral-large'), 2.8);
+});
+
 test('OpenAI cached prompt tokens are billed once, not twice', async () => {
   const b = new AgentBudget({ limitUSD: 10, pricing: { 'oai-test': { input: 2, output: 8, cacheRead: 0.5 } } });
   await b.wrap(async () => ({

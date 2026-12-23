@@ -259,7 +259,9 @@ Pricing is per 1M tokens (USD), verified April 2026.
 | OpenAI | `o3-mini` / `o4-mini` | $1.10 | $4.40 |
 | Google | `gemini-2.0-flash` | $0.10 | $0.40 |
 | Google | `gemini-1.5-pro` | $1.25 | $5.00 |
+| Mistral | `mistral-large-4-0` / `mistral-large` | $0.70 | $2.10 |
 | Mistral | `mistral-large-latest` | $2.00 | $6.00 |
+| Mistral | `mistral-small-latest` | $0.15 | $0.60 |
 | Mistral | `codestral-latest` | $0.20 | $0.60 |
 | Meta (hosted) | `llama-3.3-70b` | $0.59 | $0.79 |
 

@@ -36,7 +36,11 @@ export const BUILTIN_PRICING = Object.freeze({
     'llama-3.1-8b': { input: 0.18, output: 0.18 },
     // ── Mistral ───────────────────────────────────────────────────────────────
     'mistral-large-latest': { input: 2.00, output: 6.00 },
-    'mistral-small-latest': { input: 0.10, output: 0.30 },
+    // Mistral Small 4 (mistral-small-2603) is what mistral-small-latest serves now; Mistral Large 4's API names are
+    // mistral-large-4-0 and mistral-large (docs.mistral.ai, December 2026).
+    'mistral-small-latest': { input: 0.15, output: 0.60 },
+    'mistral-large-4-0': { input: 0.70, output: 2.10, cacheRead: 0.07 },
+    'mistral-large': { input: 0.70, output: 2.10, cacheRead: 0.07 },
     'codestral-latest': { input: 0.20, output: 0.60 },
 });
 /**
