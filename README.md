@@ -165,7 +165,7 @@ budget.on('reset',    ()                => { /* fires on .reset() */ });
 // warn and exceeded fire again after .reset(), one time each per cycle
 
 budget.once('exceeded', snap => notifySlack(snap));
-budget.off('tick', myListener);
+budget.off('tick', myListener);          // its most recent on() or once()
 budget.removeAllListeners('tick');
 budget.listenerCount('tick'); // number
 ```

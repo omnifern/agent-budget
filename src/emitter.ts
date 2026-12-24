@@ -28,14 +28,11 @@ export class TypedEmitter<Events extends ListenerMap> {
 
   off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this {
     const set = this._listeners.get(event);
-    if (set && !set.delete(listener)) {
-      for (const fn of set) {
-        if (this._onceOf.get(fn) === listener) {
-          set.delete(fn);
-          break;
-        }
-      }
-    }
+    if (!set) return this;
+    // As in Node's EventEmitter, the most recently added registration goes, by on() or once()
+    let last: Listener<any> | undefined;
+    for (const fn of set) if (fn === listener || this._onceOf.get(fn) === listener) last = fn;
+    if (last) set.delete(last);
     return this;
   }
 
