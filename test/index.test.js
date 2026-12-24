@@ -429,6 +429,21 @@ test('a model can set its own 1-hour write rate; without the breakdown every wri
   assertClose(b.usedUSD, 5.50);
 });
 
+test('Anthropic web searches are billed per search, $10 per 1,000, on top of the tokens', async () => {
+  const b = new AgentBudget({ limitUSD: 10 });
+  await b.wrap(async () => ({
+    usage: { input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 3, web_fetch_requests: 2 } },
+  }), 'claude-sonnet-5-5');
+  // 3 searches at $0.01; web fetch isn't metered
+  assertClose(b.usedUSD, 0.03);
+  b.track({ inputTokens: 0, outputTokens: 0, webSearchRequests: 2 }, 'claude-sonnet-5-5');
+  assertClose(b.usedUSD, 0.05);
+  // a model with no search price set bills its tokens only
+  b.track({ inputTokens: 0, outputTokens: 0, webSearchRequests: 5 }, 'gpt-4o');
+  assertClose(b.usedUSD, 0.05);
+  assert.throws(() => b.track({ inputTokens: 0, outputTokens: 0, webSearchRequests: -1 }, 'claude-sonnet-5-5'));
+});
+
 test('guardBefore prevents call when exceeded', async () => {
   const b = new AgentBudget({ model: 'gpt-4o', limitUSD: 0.000001, guardBefore: true });
   try { await b.wrap(async () => ({ usage: { prompt_tokens: 100_000, completion_tokens: 50_000 } })); } catch {}

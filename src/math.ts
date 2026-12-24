@@ -49,5 +49,7 @@ export function calcCostMicro(usage: UsageInput, pricing: ModelPricing): bigint 
   const cacheWriteCost = usdToMicro(((written - hour) / 1_000_000) * cacheWriteRate) +
                          usdToMicro((hour / 1_000_000) * cacheWrite1hRate);
 
-  return inputCost + outputCost + cacheReadCost + cacheWriteCost;
+  const searchCost = usdToMicro((usage.webSearchRequests ?? 0) * (pricing.webSearch ?? 0));
+
+  return inputCost + outputCost + cacheReadCost + cacheWriteCost + searchCost;
 }

@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Added
+- `wrap()` bills Anthropic web searches (`usage.server_tool_use.web_search_requests`) at $10 per 1,000, on top of the tokens: a model's new `webSearch` price, set on the Claude models; `track()` takes `webSearchRequests`
 - `estimate(usage, model?)` — the USD cost of a planned call, without tracking it
 - `canAfford(usage, model?)` — whether a planned call fits in what's left, so the call that would cross the limit is caught before it's made
 - `breakdownByLabel()` — the cost per call label (`plan`, `execute`, …), in `breakdown()`'s shape; unlabelled calls are grouped under `''`

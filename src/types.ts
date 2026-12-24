@@ -11,6 +11,8 @@ export interface ModelPricing {
   cacheWrite?: number | undefined;
   /** Optional: cost per 1M 1-hour cached-write tokens (defaults to 2x input, Anthropic's 1-hour rate) */
   cacheWrite1h?: number | undefined;
+  /** Optional: USD per web search the provider runs server-side (Anthropic: $0.01, i.e. $10 per 1,000) */
+  webSearch?: number | undefined;
 }
 
 export type PricingMap = Record<string, ModelPricing>;
@@ -26,6 +28,8 @@ export interface UsageInput {
   cacheWriteTokens?: number;
   /** The part of cacheWriteTokens written with a 1-hour TTL (Anthropic bills these at 2x input, not 1.25x) */
   cacheWrite1hTokens?: number;
+  /** Web searches the provider ran server-side for this call, billed per search at the model's webSearch price */
+  webSearchRequests?: number;
 }
 
 // ─── Call log entry ───────────────────────────────────────────────────────────

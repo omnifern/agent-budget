@@ -41,6 +41,8 @@ function extractUsage(response) {
             cacheWriteTokens: r.usage.cache_creation_input_tokens ?? 0,
             // the per-TTL breakdown: 1-hour writes cost 2x input where 5-minute ones cost 1.25x
             cacheWrite1hTokens: r.usage.cache_creation?.ephemeral_1h_input_tokens ?? 0,
+            // the web search tool is billed per search on top of the tokens (web fetch isn't metered)
+            webSearchRequests: r.usage.server_tool_use?.web_search_requests ?? 0,
         };
     }
     // ── OpenAI ────────────────────────────────────────────────────────────────
@@ -91,6 +93,7 @@ function extractUsage(response) {
             cacheReadTokens: typeof r.cacheReadTokens === 'number' ? r.cacheReadTokens : 0,
             cacheWriteTokens: typeof r.cacheWriteTokens === 'number' ? r.cacheWriteTokens : 0,
             cacheWrite1hTokens: typeof r.cacheWrite1hTokens === 'number' ? r.cacheWrite1hTokens : 0,
+            webSearchRequests: typeof r.webSearchRequests === 'number' ? r.webSearchRequests : 0,
         };
     }
     throw new TypeError('[agent-budget] Unrecognized response shape. Expected Anthropic, OpenAI, Gemini or Bedrock usage format. ' +
@@ -119,6 +122,7 @@ function validateUsage(usage) {
         'cacheReadTokens',
         'cacheWriteTokens',
         'cacheWrite1hTokens',
+        'webSearchRequests',
     ];
     for (const field of fields) {
         const val = usage[field];

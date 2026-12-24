@@ -40,6 +40,7 @@ export function calcCostMicro(usage, pricing) {
     const cacheReadCost = usdToMicro(((usage.cacheReadTokens ?? 0) / 1000000) * cacheReadRate);
     const cacheWriteCost = usdToMicro(((written - hour) / 1000000) * cacheWriteRate) +
         usdToMicro((hour / 1000000) * cacheWrite1hRate);
-    return inputCost + outputCost + cacheReadCost + cacheWriteCost;
+    const searchCost = usdToMicro((usage.webSearchRequests ?? 0) * (pricing.webSearch ?? 0));
+    return inputCost + outputCost + cacheReadCost + cacheWriteCost + searchCost;
 }
 //# sourceMappingURL=math.js.map
