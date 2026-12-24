@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Built-in pricing for `claude-fable-5-2` ($8 / $40 per 1M tokens), `claude-opus-5-5` ($4 / $20) and `claude-sonnet-5-5` ($2 / $10). Their cache hits are billed below the usual 0.1x input: $0.20, $0.20 and $0.10 per 1M
 
 ### Fixed
+- `off(event, listener)` didn't remove a listener added with `once()`: `once()` registers a wrapper, so the listener still fired. `off()` now finds it by the listener you passed
 - `mistral-small-latest` was billed at $0.10 / $0.30 per 1M tokens. It serves Mistral Small 4 now, at $0.15 / $0.60
 - `wrap()` given a model with no price, or no model and no default, made the call and then threw, so the call was paid for, its response was lost and nothing was tracked. It now throws `UnknownModelError` or `BudgetConfigError` before calling `fn`
 - The README priced `o3` at $10 / $40 per 1M tokens, its price before OpenAI's June 2025 cut. The built-in table already bills $2 / $8 (cached input $0.50); the README now says the same and lists `o3`'s cache rate

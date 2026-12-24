@@ -8,6 +8,8 @@ type Listener<Args extends unknown[]> = (...args: Args) => void;
 
 export class TypedEmitter<Events extends ListenerMap> {
   private readonly _listeners = new Map<keyof Events, Set<Listener<any>>>();
+  // once() registers a wrapper; this maps it back so off() can be given the listener itself
+  private readonly _onceOf = new WeakMap<Listener<any>, Listener<any>>();
 
   on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this {
     if (!this._listeners.has(event)) this._listeners.set(event, new Set());
@@ -20,11 +22,20 @@ export class TypedEmitter<Events extends ListenerMap> {
       this.off(event, wrapper);
       listener(...args);
     };
+    this._onceOf.set(wrapper, listener);
     return this.on(event, wrapper);
   }
 
   off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this {
-    this._listeners.get(event)?.delete(listener);
+    const set = this._listeners.get(event);
+    if (set && !set.delete(listener)) {
+      for (const fn of set) {
+        if (this._onceOf.get(fn) === listener) {
+          set.delete(fn);
+          break;
+        }
+      }
+    }
     return this;
   }
 

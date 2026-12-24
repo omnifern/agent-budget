@@ -4,6 +4,8 @@ exports.TypedEmitter = void 0;
 class TypedEmitter {
     constructor() {
         this._listeners = new Map();
+        // once() registers a wrapper; this maps it back so off() can be given the listener itself
+        this._onceOf = new WeakMap();
     }
     on(event, listener) {
         if (!this._listeners.has(event))
@@ -16,10 +18,19 @@ class TypedEmitter {
             this.off(event, wrapper);
             listener(...args);
         };
+        this._onceOf.set(wrapper, listener);
         return this.on(event, wrapper);
     }
     off(event, listener) {
-        this._listeners.get(event)?.delete(listener);
+        const set = this._listeners.get(event);
+        if (set && !set.delete(listener)) {
+            for (const fn of set) {
+                if (this._onceOf.get(fn) === listener) {
+                    set.delete(fn);
+                    break;
+                }
+            }
+        }
         return this;
     }
     emit(event, ...args) {

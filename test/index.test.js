@@ -202,6 +202,17 @@ test('.off() removes listener', () => {
   assert.equal(count, 1);
 });
 
+test('.off() removes a listener added with .once() before it fires', () => {
+  const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
+  let count = 0;
+  const fn = () => count++;
+  b.once('tick', fn);
+  b.off('tick', fn);
+  assert.equal(b.listenerCount('tick'), 0);
+  b.track({ inputTokens: 100, outputTokens: 100 });
+  assert.equal(count, 0);
+});
+
 test('reset emits reset event', () => {
   const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
   let fired = false;

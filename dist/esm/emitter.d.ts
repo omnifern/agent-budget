@@ -6,6 +6,7 @@ export type ListenerMap = Record<string, unknown[]>;
 type Listener<Args extends unknown[]> = (...args: Args) => void;
 export declare class TypedEmitter<Events extends ListenerMap> {
     private readonly _listeners;
+    private readonly _onceOf;
     on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this;
     once<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this;
     off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): this;
