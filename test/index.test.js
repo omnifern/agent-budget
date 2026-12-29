@@ -213,6 +213,35 @@ test('.off() removes a listener added with .once() before it fires', () => {
   assert.equal(count, 0);
 });
 
+test('a listener added or removed during an emit takes effect from the next one, as in Node', () => {
+  const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
+  const seen = [];
+  const late = () => seen.push('late');
+  const doomed = () => seen.push('doomed');
+  b.on('tick', () => {
+    seen.push('first');
+    b.on('tick', late);
+    b.off('tick', doomed);
+  });
+  b.on('tick', doomed);
+  b.track({ inputTokens: 100, outputTokens: 100 });
+  assert.deepEqual(seen, ['first', 'doomed']);
+  seen.length = 0;
+  b.track({ inputTokens: 100, outputTokens: 100 });
+  assert.deepEqual(seen, ['first', 'late']);
+
+  const c = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
+  let calls = 0;
+  const again = () => {
+    calls++;
+    c.off('tick', again);
+    c.on('tick', again);   // re-adding itself must not run it again in the same emit
+  };
+  c.on('tick', again);
+  c.track({ inputTokens: 100, outputTokens: 100 });
+  assert.equal(calls, 1);
+});
+
 test('.off() removes the most recently added of an .on() and a .once() of one listener', () => {
   const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 10 });
   let count = 0;

@@ -35,7 +35,9 @@ export class TypedEmitter {
         const set = this._listeners.get(event);
         if (!set || set.size === 0)
             return false;
-        for (const fn of set)
+        // Only the listeners there when emit() began, as in Node: one added or removed by a listener
+        // takes effect from the next emit, so a listener that adds itself again doesn't loop forever
+        for (const fn of [...set])
             fn(...args);
         return true;
     }
