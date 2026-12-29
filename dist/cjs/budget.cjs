@@ -101,7 +101,10 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
         const snap = this._buildSnapshot();
         // ── Events — strict fire-once semantics ───────────────────────────────────
         this.emit('tick', snap, entry);
-        if (!this._warnFired && snap.percentUsed >= this.warnAtPercent) {
+        // Compared in microdollars: percentUsed is rounded to 4 places, so 79.99999% read as 80 and warned early
+        const limitMicro = BigInt(Math.round(this.limitUSD * Number(math_js_1.MICRO_PER_USD)));
+        const warnMicro = (limitMicro * BigInt(Math.round(this.warnAtPercent * 10000))) / 1000000n;
+        if (!this._warnFired && this._usedMicro >= warnMicro) {
             this._warnFired = true;
             // Rebuild snapshot so warned=true is reflected in the event payload
             const warnSnap = this._buildSnapshot();

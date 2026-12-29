@@ -163,6 +163,17 @@ test('warn fires exactly once', () => {
   assert.equal(warns, 1, `warn fired ${warns} times, expected 1`);
 });
 
+test('warn waits for the percent itself, not a rounding of it', () => {
+  // $7.999999 of $10 is 79.99999%: percentUsed rounds it to 80, and warn fired a token early
+  const b = new AgentBudget({ model: 'p', limitUSD: 10, warnAtPercent: 80, pricing: { p: { input: 1, output: 1 } } });
+  let warned = 0;
+  b.on('warn', () => warned++);
+  b.track({ inputTokens: 7_999_999, outputTokens: 0 });
+  assert.equal(warned, 0);
+  b.track({ inputTokens: 1, outputTokens: 0 });
+  assert.equal(warned, 1);
+});
+
 test('exceeded fires exactly once', () => {
   const b = new AgentBudget({ model: 'gpt-4o-mini', limitUSD: 0.00001 });
   let exceeded = 0;
