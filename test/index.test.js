@@ -646,6 +646,19 @@ test('registered model is available globally', () => {
   assertClose(b.usedUSD, 3.00, 1e-6, 'global model cost');
 });
 
+test('registerModel leaves the budgets already made as they were', () => {
+  const before = new AgentBudget({ limitUSD: 10, model: 'gpt-4o' });
+  const { input, output } = AgentBudget.listModels()['gpt-4o'];
+  try {
+    AgentBudget.registerModel('gpt-4o', 100, 100);
+    assertClose(before.estimate({ inputTokens: 1_000_000, outputTokens: 0 }), input, 1e-6, 'old price');
+    const after = new AgentBudget({ limitUSD: 1000, model: 'gpt-4o' });
+    assertClose(after.estimate({ inputTokens: 1_000_000, outputTokens: 0 }), 100, 1e-6, 'new price');
+  } finally {
+    AgentBudget.registerModel('gpt-4o', input, output, { cacheReadPer1M: 1.25 });
+  }
+});
+
 test('registerModel validates inputs', () => {
   assert.throws(() => AgentBudget.registerModel('', 1, 1), BudgetConfigError);
   assert.throws(() => AgentBudget.registerModel('x', -1, 1), BudgetConfigError);

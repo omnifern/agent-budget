@@ -42,10 +42,9 @@ class AgentBudget extends emitter_js_1.TypedEmitter {
         this.throwOnExceeded = options.throwOnExceeded ?? false;
         this.guardBefore = options.guardBefore ?? false;
         // Instance-level pricing: merge global registry with any caller-supplied overrides.
-        // This does NOT mutate the global table.
-        this._pricingMap = options.pricing
-            ? { ...pricing_js_1.globalRegistry, ...options.pricing }
-            : pricing_js_1.globalRegistry;
+        // Always a copy: it does NOT mutate the global table, and a later registerModel()
+        // doesn't change this budget's prices.
+        this._pricingMap = { ...pricing_js_1.globalRegistry, ...options.pricing };
     }
     // ─── Public: tracking ───────────────────────────────────────────────────────
     /**

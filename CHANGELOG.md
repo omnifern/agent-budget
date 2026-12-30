@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Built-in pricing for `claude-fable-5-2` ($8 / $40 per 1M tokens), `claude-opus-5-5` ($4 / $20) and `claude-sonnet-5-5` ($2 / $10). Their cache hits are billed below the usual 0.1x input: $0.20, $0.20 and $0.10 per 1M
 
 ### Fixed
+- `AgentBudget.registerModel()` changed the prices of budgets already made without a `pricing` option, though it is documented to affect only future ones. Every budget now keeps the prices it was made with
 - `warn` fired just under `warnAtPercent`: it compared `percentUsed`, which is rounded to 4 places, so $7.999999 of $10 (79.99999%) read as 80%. The threshold is now compared in microdollars, like `exceeded`
 - A listener added during an `emit()` ran in that same emit, and one removed by an earlier listener was skipped; a listener that removed and re-added itself looped forever. `emit()` now calls the listeners there when it began, as Node's EventEmitter does
 - `off(event, listener)` didn't remove a listener added with `once()`: `once()` registers a wrapper, so the listener still fired. `off()` now finds it by the listener you passed. Given one added by both `on()` and `once()`, it removes the most recently added, as Node's EventEmitter does
